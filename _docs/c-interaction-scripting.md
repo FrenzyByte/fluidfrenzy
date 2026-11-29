@@ -22,13 +22,50 @@ FluidSimulationManager.simulationStep       // 60 Hz steps applied this session
 FluidSimulationManager.automaticStepping    // false to stop the player-loop driver
 FluidSimulationManager.Tick(int steps)      // exact 60 Hz steps from a custom tick loop
 FluidSimulationManager.Step(deltaTime, maxSteps)
+FluidSimulationManager.WarmupSimulation(int simulationFrames)
+FluidSimulationManager.WarmupSimulationRoutine(int simulationFrames, int framesPerBatch)
 FluidSimulationManager.CreateState(onComplete, downsample, groupID)
 FluidSimulationManager.LoadState(states)
 FluidSimulationManager.MarkSettingsChanged(bool changed)
 FluidSimulationManager.RequestObstacleUpdate(bool changed)
 ```
 
-`Step` advances every registered simulation, runs solid-to-fluid coupling on [Fluid RigidBody](../fluid_simulation_components#fluid-rigidbody) instances, and updates cull/pause state from active game cameras. `MarkSettingsChanged` and `RequestObstacleUpdate` broadcast to all simulations when shared settings or obstacle geometry change at runtime.
+`Step` advances every registered simulation, runs solid-to-fluid coupling on [Fluid RigidBody](../fluid_simulation_components#fluid-rigidbody) instances, and updates cull/pause state from active game cameras. It only catches the clock up by at most `maxSteps` steps (default 2). A large delta does not fast-forward the water. `MarkSettingsChanged` and `RequestObstacleUpdate` broadcast to all simulations when shared settings or obstacle geometry change at runtime.
+
+<a name="prewarm-simulation"></a>
+#### Prewarming
+
+`WarmupSimulation` runs a fixed number of 60 Hz solver steps on every initialized simulation. One second of water is 60 steps. Use it after a procedural level is generated so sources have already been flowing when gameplay starts.
+
+`WarmupSimulation(int simulationFrames)` runs those steps on the current frame. A long warmup will hitch. `WarmupSimulationRoutine(int simulationFrames, int framesPerBatch)` yields between batches so a loading screen stays responsive. `framesPerBatch` defaults to 1.
+
+Call warmup after the terrain, obstacles, and sources exist. `ResetSimulation` on each simulation clears the fluid, copies the current terrain, and rebakes static sources. Dynamic sources (the default) add water on every warmup step. A source with **Dynamic** turned off is baked only by `ResetSimulation`, so it has to exist before the reset. The simulation must already be initialized (`Start`, or an explicit `Init()`).
+
+Leave `simulationTimeScale` and `globalTimeScale` at 1. Each warmup step is then 1/60 second. Turn off **Pause When Out Of View** and **Pause When Far** for the warmup, or keep a camera on the simulation bounds. Those culls skip the solver. Do not call warmup while `useExternalTime` is true.
+
+```c#
+using System.Collections;
+using FluidFrenzy;
+using UnityEngine;
+
+public class FluidPrewarm : MonoBehaviour
+{
+    public float seconds = 5f;
+    public int stepsPerFrame = 4;
+
+    IEnumerator Start()
+    {
+        foreach (FluidSimulation sim in FluidSimulationManager.simulations)
+        {
+            if (sim != null && sim.isInitialized)
+                sim.ResetSimulation();
+        }
+
+        int frames = Mathf.RoundToInt(seconds * 60f);
+        yield return FluidSimulationManager.WarmupSimulationRoutine(frames, stepsPerFrame);
+    }
+}
+```
 
 <a name="multiplayer-hooks"></a>
 #### Multiplayer hooks (Beta)

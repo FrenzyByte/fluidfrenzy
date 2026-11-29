@@ -23,7 +23,7 @@ They are meant for Unity AI, Cursor, and similar assistants that read project sk
 | `fluid-frenzy-sculpt-terraform-terrain` | Sculpting or painting Terraform Terrain height layers and splat in the Scene View. |
 | `fluid-frenzy-add-modifiers-and-obstacles` | Placing persistent sources, flow, forces, vortices, terrain brushes, or procedural obstacles. |
 | `fluid-frenzy-buoyancy-and-proximity` | Making objects float, adding Rigidbody buoyancy and wakes, or fading audio by distance to fluid. |
-| `fluid-frenzy-script-and-query-fluid` | Custom C# such as adding fluid on click, sampling height, or reading velocity. Not for ordinary floating. |
+| `fluid-frenzy-script-and-query-fluid` | Custom C# such as adding fluid on click, sampling height, reading velocity, or prewarming during a load. Not for ordinary floating. |
 | `fluid-frenzy-preview-and-debug` | Previewing in Edit Mode, missing surfaces, wrong heights, settings mismatches, or build shader stripping. |
 
 The setup skill routes to the others. Sculpting terraform ground belongs in **sculpt-terraform-terrain**. Floating, wakes, and shoreline audio belong in **buoyancy-and-proximity**. Custom sampling belongs in **script-and-query-fluid**. Visibility and Preview problems belong in **preview-and-debug**.
