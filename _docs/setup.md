@@ -155,6 +155,10 @@ You now have a Fluid Frenzy surface that looks alive without the solver cost. Th
 ### Simulation Regions
 As of version 1.2.1 a simulation does not need to match the exact size of the **Unity Terrain** and can be smaller to cover only a select region by setting a smaller **Dimension** and moving the simulation to the desired location.
 
+**Auto Unity Terrain** is the other way around. One simulation can cover every Unity Terrain that overlaps it, including a 3×3. Leave the Unity Terrain field empty. Set **Dimension** to the full area and place the simulation at the center. The inspector lists the tiles it found. That list is read-only.
+
+<sub> Note: Those tiles need the same Terrain Height and the same base height. The bottom-left tile supplies the height scale. Detail is the simulation **Number Of Cells** spread over the whole area, not each terrain heightmap. **Update Ground Every Frame** copies every overlapping tile again each frame.</sub>
+
 The simulation can also be non-square by setting the **Number Of Cells** of the [Fluid Simulation Settings](../fluid_simulation_components#flux-fluid-simulation-settings) to a non-square size. 
 It is recommended to set the **Dimension Mode** to *CellSize* and scale the **dimensions** of the fluid simulation using **World Space Cell Size** of the [Fluid Simulation](../fluid_simulation_components#fluid-simulation). This will help the simulation run at a constant speed in both directions as it will maintain the correct aspect ratio. 
 

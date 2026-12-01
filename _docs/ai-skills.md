@@ -20,13 +20,13 @@ They are meant for Unity AI, Cursor, and similar assistants that read project sk
 | `fluid-frenzy-setup-and-overview` | Installing Fluid Frenzy, checking render pipelines, importing samples, or choosing which skill to use next. |
 | `fluid-frenzy-create-simulations` | Adding water, lava, Flow or Flux, a Water World, or a [baked surface](../setup#setup-baked-surface). |
 | `fluid-frenzy-create-terraform-simulation` | Creating [Terraform Terrain](../terrain#terraform-terrain) and dual-fluid terraform (water, lava, mix pairs, and terrain reactions). |
-| `fluid-frenzy-sculpt-terraform-terrain` | Sculpting or painting Terraform Terrain height layers and splat in the Scene View. |
+| `fluid-frenzy-paint-and-sculpt` | Painting starting fluid or sculpting Fluid Frenzy terrain height layers and splat in the Scene View. |
 | `fluid-frenzy-add-modifiers-and-obstacles` | Placing persistent sources, flow, forces, vortices, terrain brushes, or procedural obstacles. |
-| `fluid-frenzy-buoyancy-and-proximity` | Making objects float, adding Rigidbody buoyancy and wakes, or fading audio by distance to fluid. |
-| `fluid-frenzy-script-and-query-fluid` | Custom C# such as adding fluid on click, sampling height, reading velocity, or prewarming during a load. Not for ordinary floating. |
-| `fluid-frenzy-preview-and-debug` | Previewing in Edit Mode, missing surfaces, wrong heights, settings mismatches, or build shader stripping. |
+| `fluid-frenzy-buoyancy-and-floaters` | Making objects float or adding Rigidbody buoyancy and wakes. |
+| `fluid-frenzy-script-and-query-fluid` | Custom C# such as adding fluid on click, sampling height, fading audio by distance, reading velocity, or prewarming during a load. Not for ordinary floating. |
+| `fluid-frenzy-preview-and-debug` | Previewing in Edit Mode, Simulation Grid placement checks, missing surfaces, wrong heights, settings mismatches, or build shader stripping. |
 
-The setup skill routes to the others. Sculpting terraform ground belongs in **sculpt-terraform-terrain**. Floating, wakes, and shoreline audio belong in **buoyancy-and-proximity**. Custom sampling belongs in **script-and-query-fluid**. Visibility and Preview problems belong in **preview-and-debug**.
+The setup skill routes to the others. Starting-fluid and terrain painting belong in **paint-and-sculpt**. Floating and wakes belong in **buoyancy-and-floaters**. Custom sampling and proximity effects belong in **script-and-query-fluid**. Visibility, Simulation Grid, and Preview problems belong in **preview-and-debug**.
 
 ---
 

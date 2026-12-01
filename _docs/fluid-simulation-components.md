@@ -22,7 +22,8 @@ While [Edit Mode Preview](../simulation_debugger#edit-mode-preview) or Play Mode
 #### Terrain and Obstacle Input
 
  The simulation's bottom depth and its interaction with static terrain are managed through a single primary input source. You must select one of the following modes to define the simulation floor, as they are mutually exclusive:   
-- `UnityTerrain` (Uses the standard Unity Terrain component) 
+- `UnityTerrain` (Uses the standard Unity Terrain component)
+- `AutoUnityTerrain` (Copies every overlapping Unity Terrain into one heightmap. Tiles should share Terrain Height and base height.) 
 - `Simple/TerraformTerrain` (A custom, simplified terrain for faster results) 
 - `Orthographic layer capture` (Captures scene geometry from a camera view). See [Layer Capture Simulation](../setup#setup-layer-capture) for a full setup. 
 - `Custom heightmap` (Uses a texture as the terrain height input) 
@@ -92,8 +93,23 @@ Serialized settings for one domain edge. The same fields appear under each bound
 | Initial Fluid Height (Layer 2) | Specifies the fluid height at the start of the simulation for the second layer.<br/><br/>Shown when **Layer Count** is 2 or more. This value defines the initial water *depth* relative to the terrain height at that point. Specifically, it's the target initial Y-coordinate for the fluid surface. Any terrain geometry below this Y-coordinate will be submerged. |
 | Initial Fluid Height (Layer 3) | Specifies the fluid height at the start of the simulation for the third layer.<br/><br/>Shown when **Layer Count** is 3 or more. |
 | Initial Fluid Height (Layer 4) | Specifies the fluid height at the start of the simulation for the fourth layer.<br/><br/>Shown when **Layer Count** is 4. |
-| Initial Fluid Height Texture | A texture mask that specifies a non-uniform initial fluid height across the domain.<br/><br/>This acts as a heightmap, where bright pixels correspond to a higher initial fluid level. The final initial fluid height for any pixel is the maximum of the value sampled from this texture and the uniform `Initial Fluid Height`. |
+| Initial Fluid Data | Authored starting water for this simulation.<br/><br/>The heightmap stores fluid layers 1–4 in RGBA. Each texel is a surface height in the terrain height scale. The solver uses the maximum of that sample and the uniform **Initial Fluid Height** for the same layer. Paint it in the Scene View. See [Paint initial fluid](#paint-initial-fluid). The first paint stroke creates this asset when the field is empty. Press **Create** to make it without painting. Press **Reset** to clear the heightmap. Press **Migrate into Initial Fluid Data** to copy a legacy Initial Fluid Height Texture into this asset. |
 | Fluid Base Height | A normalized offset (from 0 to 1) applied to the fluid's base height.<br/><br/>This subtle adjustment can be used to prevent visual clipping artifacts that may occur between the fluid surface and underlying tessellated or displaced terrain geometry. |
+
+<a name="paint-initial-fluid"></a>
+#### Paint initial fluid
+
+Paint the starting water in the Scene View with the same brushes as [Terrain sculpting and painting](../terrain#terrain-sculpting). Raise, Lower, Smooth, Set, Min, and Max write the Initial Fluid Data heightmap. A stroke is one undo step. The asset is saved with the scene.
+
+Stop [Edit Mode Preview](../simulation_debugger#edit-mode-preview) and leave Play Mode before painting.
+
+1. Select the Fluid Simulation. Open the inspector **Paint** tab, or select it and enable **Fluid Frenzy / Level Design** in Sculpt Mode.
+2. Choose Raise, Smooth, Set, Min, or Max, a fluid layer, and a brush stamp. Hold **Ctrl/Cmd** to lower while Raise is selected. Local and World stay available for Raise on the toolbar and the Paint tab. Local Raise adds Strength on top of the full terrain height, including every active Simple Terrain layer and the second heightmap. World Raise adds Strength on top of the uniform Initial Fluid Height. Local Set, Min, and Max use that same terrain height, so the stroke follows the ground. World uses Strength as a flat elevation. Local matches World when the simulation has no terrain heightmap.
+3. Click and drag inside the simulation bounds. The height surface shows while the **Paint** tab is open. The light icon beside Initial Fluid Height draws that same surface. Painting from the Level Design overlay leaves the surface hidden unless that icon is on. With the cursor over the simulation, that surface shows the dab before the click, in the same color. The hover dab is not written until the click.
+
+The solver uses the higher of the painted texel and the uniform **Initial Fluid Height** on that layer. The preview uses that same maximum. Local Raise sits on the terrain first, so the dab follows the ground. Lower the uniform height when the painted map should define the whole surface.
+
+Sharpen, Slippage, and splat stay on terrain sculpting. The toolbar greys Sharpen and Slippage out while a Fluid Simulation is selected. Selecting a terrain keeps terrain sculpting. Selecting a Fluid Simulation paints initial fluid.
 
 #### Terrain & Ground
 
@@ -102,7 +118,7 @@ Serialized settings for one domain edge. The same fields appear under each bound
 | Property | Description |
 | :--- | :--- |
 | Terrain Type | Defines the different base ground sources the fluid simulation can use to determine the terrain height. |
-| Terrain Type | Specifies which type of scene geometry or data source to use as the base ground for fluid flow calculations.<br/><br/>- **`Unity Terrain`** <br/>  Use a standard Unity `Terrain` assigned to the `Unity Terrain` field. <br/> <br/>- **[Simple Terrain](../terrain#simple-terrain)** <br/>  Use a custom terrain component (e.g., `SimpleTerrain` or `TerraformTerrain`) assigned to the [Simple Terrain](../terrain#simple-terrain) field. <br/> <br/>- **`Heightmap`** <br/>  Use a `Texture2D` as a heightmap assigned to the `Texture Heightmap` field. This is useful for custom terrain systems.<br/> <br/>- **`Mesh Collider`** <br/>  Use a static `Mesh Collider` assigned to the `Mesh Collider` field as the base ground.<br/> <br/>- **`Layers`** <br/>  Generate the base heightmap by capturing layers via a top-down orthographic render. |
+| Terrain Type | Specifies which type of scene geometry or data source to use as the base ground for fluid flow calculations.<br/><br/>- **`Unity Terrain`** <br/>  Use a standard Unity `Terrain` assigned to the `Unity Terrain` field. <br/> <br/>- **`Auto Unity Terrain`** <br/>  Copy every active Unity Terrain that overlaps this simulation into one heightmap. Leave `Unity Terrain` empty. Any layout works, including a 3×3. Set `Dimension` to the full area. The simulation position is the center. Those tiles should share Terrain Height and base height. The bottom-left tile supplies that height scale. Rendering still samples that one heightmap. The inspector lists the overlapping terrains. That list is read-only. Detail is the simulation `Number Of Cells` spread over the whole area, not each terrain heightmap. `Update Ground Every Frame` copies every overlapping tile again each frame. <br/> <br/>- **[Simple Terrain](../terrain#simple-terrain)** <br/>  Use a custom terrain component (e.g., `SimpleTerrain` or `TerraformTerrain`) assigned to the [Simple Terrain](../terrain#simple-terrain) field. <br/> <br/>- **`Heightmap`** <br/>  Use a `Texture2D` as a heightmap assigned to the `Texture Heightmap` field. This is useful for custom terrain systems.<br/> <br/>- **`Mesh Collider`** <br/>  Use a static `Mesh Collider` assigned to the `Mesh Collider` field as the base ground.<br/> <br/>- **`Layers`** <br/>  Generate the base heightmap by capturing layers via a top-down orthographic render. |
 | Unity Terrain | Assign a Unity `Terrain` to be used as the simulation's base ground when `Terrain Type` is `Unity Terrain`. |
 | [Simple Terrain](../terrain#simple-terrain) | Assign a custom terrain component, such as `SimpleTerrain` or `TerraformTerrain`, to be used as the base ground when `Terrain Type` is [Simple Terrain](../terrain#simple-terrain). |
 | Texture Heightmap | Assign a heightmap `Texture2D` to be used as the simulation's base ground when `Terrain Type` is `Heightmap`. |
@@ -110,7 +126,9 @@ Serialized settings for one domain edge. The same fields appear under each bound
 | Mesh Collider | Assign a `Mesh Collider` component to be used as the simulation's base ground when `Terrain Type` is `Mesh Collider`. |
 | Capture Layers | A layer mask used to filter which scene objects are captured when `Terrain Type` is `Layers`. |
 | Capture Height | The vertical extent, measured in world units, for the top-down orthographic capture when `Terrain Type` is `Layers`.<br/><br/>The orthographic render captures geometry from the simulation object's Y position up to `transform.position.y + captureHeight`. |
-| Update Ground Every Frame | If true, the simulation re-samples the underlying geometry (Unity Terrain, Meshes, Layers, or Colliders) every frame. <br/>Enable this if your ground surface is deforming or moving during the simulation. |
+| Update Ground Every Frame | If true, the simulation re-samples the underlying geometry (Unity Terrain, Meshes, Layers, or Colliders) every frame. <br/>Enable this if your ground surface is deforming or moving during the simulation. On **Auto Unity Terrain** this copies every overlapping tile again each frame. |
+
+<sub> Note: **Auto Unity Terrain** works for any overlapping layout, including a 3×3 of Unity Terrains under one simulation. Set **Dimension** to the full area. The simulation position is the center. Every overlapping tile is copied into that one heightmap. Water and the other surface shaders still sample that single texture. Detail is the simulation **Number Of Cells** spread over the whole area, not the heightmap resolution of each tile. The tiles need the same Terrain Height and the same base height. The bottom-left tile supplies that height scale. **Update Ground Every Frame** runs one copy for every overlapping tile each frame, so a large layout is expensive to refresh continuously.</sub>
 
 #### Simulation Culling
 
@@ -169,6 +187,8 @@ By utilizing a [Scriptable Object](#scriptable-object) asset, `FluidSimulationSe
 | Open Borders | Legacy single flag for open boundaries. **Deprecated:** configure per-side modes on each [Fluid Simulation](#fluid-simulation) instead.<br/><br/>When a [Fluid Simulation](#fluid-simulation) is loaded with [Fluid Simulation](#fluid-simulation) less than 2, this value is migrated once onto that instance's per-side border fields (all `Open Velocity` with speeds from [Flow Fluid Simulation Settings](#flow-fluid-simulation-settings) / Flux `velocityMax`, or all closed). |
 
 <sub>* Due to the 2.5D nature of the simulation each cell/pixel represents a world space size: `dimension / Number Of Cells`. This means scaling the number of cells up can cause the fluid to move slower in world space. The simulation tries to automatically scale as best as possible, but can only move so fast before becoming unstable. Therefore at some point making the **Cell Size** lower or **Acceleration** higher will have no effect, if you want your simulation to move faster you will have to reduce the **Number Of Cells**.</sub>
+
+<sub> Note: The grid icon beside **Simulation Grid** on the Fluid Simulation draws what this simulation will render on the terrain, as a wireframe. Each triangle is colored from its normal. The grid includes obstacles and follows them as you move them.</sub>
 
 ##### Rendering
 

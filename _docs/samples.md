@@ -76,7 +76,7 @@ The Grand Canyon (HDRP) sample demonstrates the [Fluid Modifier Volume](../fluid
 
 ![Water Modifiers Sample](../../assets/images/sample_watermodifiers.png)
 
-The Water Modifiers sample shows the use of [Fluid Modifier Waves](../fluid_modifiers#fluid-modifier-waves) to create different types of waves, [Fluid Modifier Volume](../fluid_modifiers#fluid-modifier-volume) to create a vortex, and [Fluid Rigidbody](../fluid_simulation_components#fluid-rigidbody) showcasing buoyancy and advection of objects. The camera starts overlooking the vortex, you can add water and spawn [Fluid Rigid Bodies](../fluid_simulation_components#fluid-rigidbody) using the mouse. 
+The Water Modifiers sample shows the use of [Fluid Modifier Waves](../fluid_modifiers#fluid-modifier-waves) to create different types of waves, [Fluid Modifier Volume](../fluid_modifiers#fluid-modifier-volume) to create a vortex, and [Fluid Rigidbody](../fluid_simulation_components#fluid-rigidbody) showcasing buoyancy and advection of objects. The waves on the Water simulation use a mask texture so they fade out in one corner of the pool. The camera starts overlooking the vortex, you can add water and spawn [Fluid Rigid Bodies](../fluid_simulation_components#fluid-rigidbody) using the mouse. 
 
 <a name="samples-volcano"></a>
 ### Volcano

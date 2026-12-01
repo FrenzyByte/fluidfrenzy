@@ -31,6 +31,10 @@ These dates are based on when I believe implement these features but some may be
 | 🟢&nbsp;**Implemented** | **Localized Moving Ripples** | March 2027 | High-detail ripples that follow a target for fine interaction around a player or camera. Visual overlay. Currently in beta. See [Fluid Ripple Zone](../fluid_simulation_components#fluid-ripple-zone). |
 | 🟢&nbsp;**Implemented** | **Baked Surface Playback** | October 2026 | Capture one settled frame and play it back without a live solver. Height stays frozen. Flow mapping still scrolls. See [Baked Surface Playback](../setup#setup-baked-surface). |
 | 🟢&nbsp;**Implemented** | **Multiplayer hooks** | October 2026 | Host-authoritative solver snapshots and a shared clock for late join. Beta. Fluid Frenzy does not ship a netcode library. See [Multiplayer Support (Beta)](../third_party_support#multiplayer-support). |
+| 🟡&nbsp;**Planned** | **Surface Debris** | 2027 | GPU leaves, ice, or trash that sit on the surface and ride the current. |
+| 🟢&nbsp;**Implemented** | **Paint Initial Fluid** | 2027 | Paint the Initial Fluid Height texture in the Scene View with the same brushes and data asset as terrain sculpting. See [Paint initial fluid](../fluid_simulation_components#paint-initial-fluid). |
+| 🟡&nbsp;**Planned** | **Placeable Shore Waves** | 2027 | A volume placed on a beach. Waves travel through that volume toward shore. |
+| 🟢&nbsp;**Implemented** | **Auto Unity Terrain** | November 2026 | Place one simulation across Unity Terrains and it copies every tile that overlaps its bounds into one heightmap. |
 | 🔎&nbsp;**Research** | **Surface <> Particle Blending** | March 2027 | Secret tech. |
 | 🔎&nbsp;**Research** | **Unity Terrain Terraforming** | 2027+ | Support for the native Unity Terrain system to be permanently eroded and terraformed by the fluid simulation. |
 
@@ -83,6 +87,18 @@ You can sculpt [Simple Terrain](../terrain#simple-terrain) and [Terraform Terrai
 
 **Multiplayer hooks**
 [Multiplayer Support (Beta)](../third_party_support#multiplayer-support) lets a host send solver state to a late joiner and keep a shared clock afterward. Foam, particles, and wakes stay local. You still send the snapshot bytes and gameplay events with your own netcode. The feature is currently in beta.
+
+**Surface Debris**
+Leaves, ice, and trash that rest on the water and move with the current. They are drawn as one GPU field.
+
+**Paint Initial Fluid**
+Paint the starting water in the Scene View with the same brushes as [Terrain sculpting and painting](../terrain#terrain-sculpting). Raise, Lower, Smooth, Set, Min, and Max write the [Initial Fluid Data](../fluid_simulation_components#paint-initial-fluid) heightmap. A stroke is one undo step and the asset saves with the scene. Stop [Edit Mode Preview](../simulation_debugger#edit-mode-preview) before painting. See [Paint initial fluid](../fluid_simulation_components#paint-initial-fluid).
+
+**Placeable Shore Waves**
+Drop a volume on a beach and waves travel through that volume toward shore. [Fluid Modifier Waves](../fluid_modifiers#fluid-modifier-waves) push octaves across the whole simulation. [Ocean FFT Coupling](../fluid_simulation_components#flow-fluid-simulation) does that for a whole tile and needs a world renderer. This is the placed stretch of beach.
+
+**Auto Unity Terrain**
+Set Terrain Type to Auto Unity Terrain on the [Fluid Simulation](../fluid_simulation_components#fluid-simulation). Place it across several Unity Terrains, including a 3×3, and it copies every tile that overlaps its bounds into one heightmap. Leave the Unity Terrain field empty. Set Dimension to the full area. The simulation position is the center. Those tiles should share Terrain Height and base height. The bottom-left tile supplies that height scale. Rendering still samples that one heightmap. Detail is the simulation cell count spread over the whole area, not each terrain heightmap. Update Ground Every Frame copies every overlapping tile again each frame. Use Terrain Type Unity Terrain when the simulation should stay on one assigned tile.
 
 **Surface <> Particle Blending**
 Secret tech.

@@ -96,13 +96,14 @@ The path is one velocity draw. Corners blend tangents instead of stepping from b
 
 A specialized [Fluid Modifier](../terrain#fluid-modifier) that generates procedural wave forces to simulate wind-driven water surfaces.
 
-This component stacks multiple layers of waves (octaves) with varying properties to create complex, non-repetitive surface motion. It generates forces that displace the fluid, creating the visual and physical appearance of waves.
+This component stacks multiple layers of waves (octaves) with varying properties to create complex, non-repetitive surface motion. It generates forces that displace the fluid, creating the visual and physical appearance of waves. Assign a **Mask** texture to limit where those forces are applied across the simulation.
 
 ![Fluid Modifier Waves](../../assets/images/fluidmodifier_waves.png)
 
 | Property | Description |
 | :--- | :--- |
 | Strength | A global multiplier applied to the total force calculated from all wave octaves. |
+| Mask | Multiplies the wave force. Sampled in simulation UV across the whole grid. The red channel is used. White keeps the full wave. Black removes it. Leave this empty to affect the whole simulation. |
 | Octave Count | The number of individual wave layers (octaves) to generate and stack.<br/><br/>Each octave is randomly generated based on the ranges defined below. <br/>Increasing this count adds more detail and complexity to the surface but increases the computational cost. |
 | Wave Length Range | Defines the minimum and maximum wavelength (physical size) for the generated octaves.<br/><br/>- **X (Min)** <br/> The smallest allowed wavelength (tight ripples).<br/> <br/>- **Y (Max)** <br/> The largest allowed wavelength (broad swells). |
 | Direction Range | Defines the angular range (in degrees) for the propagation direction of the waves.<br/><br/>- **X (Min)** <br/> The minimum angle in degrees.<br/> <br/>- **Y (Max)** <br/> The maximum angle in degrees.<br/> <br/><br/>Use this to restrict waves to a specific wind direction or allow them to move chaotically in all directions. |

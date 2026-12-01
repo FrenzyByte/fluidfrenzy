@@ -79,7 +79,7 @@ Click the **brush** thumbnail on the toolbar to open a popup grid of stamp textu
 | **G** | Toggle live mesh preview vs cursor preview. |
 | **Alt + drag** | Does not paint (Alt is used for rotation via scroll). |
 
-For full tool descriptions, layers, splat painting, and custom brushes, see [Terrain sculpting and painting](../terrain#terrain-sculpting).
+For full tool descriptions, layers, splat painting, and custom brushes, see [Terrain sculpting and painting](../terrain#terrain-sculpting). Select a Fluid Simulation instead of a terrain to [paint initial fluid](../fluid_simulation_components#paint-initial-fluid) with Raise, Smooth, Set, Min, and Max.
 
 #### Modifier Mode
 This mode provides a drag-and-drop palette for placing simulation and layout objects. To use these tools, simply click and drag an icon from the toolbar directly into the Scene View to spawn the object at that location.
