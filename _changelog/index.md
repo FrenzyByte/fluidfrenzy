@@ -10,6 +10,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.4] - 2026-12-01
+
+### Added
+- Editor: **Paint initial fluid** in the Scene View. Raise, Smooth, Set, Min, and Max write **Initial Fluid Data**. Press **Migrate into Initial Fluid Data** to copy a legacy Initial Fluid Height texture.
+- Editor: **Simulation Grid**. The grid icon draws the surface this simulation will render, as a wireframe colored by triangle normal. It includes obstacles and follows them as you move them.
+- Simulation: **Auto Unity Terrain**. One simulation can cover several Unity Terrains. It copies every overlapping tile into one heightmap, including a corner where four terrains meet. Those tiles should share Terrain Height and base height.
+- Simulation: **Mask** on Fluid Modifier Waves. A texture in simulation UV multiplies the wave force. The red channel is used. White keeps the wave. Black removes it.
+
+### Changed
+- Rendering: Stacked fluid shores are softer. Coverage along a stacked edge is a 3x3 average. Side-by-side fluids and dry cells stay on the center sample.
+- Rendering: Built-in screenspace refraction shrinks with distance. A far wave no longer smears across the screen.
+- Editor: The Fluid Simulation **Paint** tab and Level Design **Sculpt Mode** switch together. Sharpen and Slippage stay off while a Fluid Simulation is selected.
+
+### Fixed
+- Rendering: Stacked shores left holes where the soft mask crossed from water into lava. The fluid that owns the cell keeps a solid edge.
+- Rendering: HDRP Scene view punched holes in the water. The prepass depth stayed on the camera, so the water was tested against itself.
+- Rendering: HDRP turned the transparent depth prepass back on for refractive water after the material turned it off. The pass stays off.
+- Rendering: HDRP GPULOD stalled the GPU when the Scene view was open during Play Mode or Edit Mode Preview. The Scene view no longer refines the game camera's quadtree.
+- Rendering: HDRP lava and underwater particles did not draw. They render again.
+- Rendering: HDRP Terraform Terrain compiles on Unity 6000.85.
+
 ## [2.1.3] - 2026-11-21
 
 ### Added
