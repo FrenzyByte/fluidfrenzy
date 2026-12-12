@@ -10,6 +10,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.5] - 2026-12-12
+
+### Added
+- Rendering: **Fluid Floater Volume**. Many copies of one mesh sit on the water and drift with the current. URP only.
+- Samples: The River sample includes leaves on the water.
+
+### Changed
+- Samples: River foam is lighter and fades sooner. Diffusion, shallow foam, and turbulence are lower, and the water scatters a little foam.
+
+### Fixed
+- Simulation: Breaking-wave foam and splashes appeared on bumps in the bed. They now follow the water surface, so a bump in the ground is not a wave. A cliff face still does not count as a wave.
+- Samples: On Unity 6, sample scenes missed the render pipeline when it was set on the quality level, so materials were not upgraded. They upgrade again.
+
 ## [2.1.4] - 2026-12-01
 
 ### Added
