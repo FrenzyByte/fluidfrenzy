@@ -52,7 +52,7 @@ Serialized settings for one domain edge. The same fields appear under each bound
 | Mode | How fluid behaves at this edge of the simulation.<br/><br/>- **Closed** <br/>Fluid reflects back like a wall. Good for pools and enclosed areas.<br/><br/>- **Open (Velocity)** <br/>Fluid can flow out through this edge. Used for rivers, drains, and outlets on Flow simulations.<br/><br/>- **Open (Surface Level)** <br/>Keeps the fluid surface at a fixed height along this edge.<br/><br/>- **Neighbour** <br/>Shares this edge with another simulation tile so fluid continues seamlessly. |
 | Outflow speed | How fast fluid is allowed to flow out when this edge uses Open (Velocity) mode.<br/><br/>Only applies to Flow simulations. Higher values let more fluid leave through this edge. |
 | Surface level | The target fluid surface height at this edge, in world space.<br/><br/>Used for Open (Surface Level) edges, and when the absorb band pulls fluid toward a resting level. Set this to the surface height you want near the edge. |
-| Surface layers | Which fluid layers this edge holds at `Open Surface Level`.<br/><br/>Used for Open (Surface Level) edges, and when the absorb band pulls fluid toward that level.<br/>Only matters when the simulation has a second layer. Layer 1 is a water ocean on a world that also has lava.<br/>Layer 2 is a lava or sludge ocean. A layer that is not held reads zero depth past the edge. It flows out of the domain there.<br/>Defaults to Layer 1. |
+| Surface layers | Which fluid layers this edge holds at `Open Surface Level`.<br/><br/>Used for Open (Surface Level) edges, and when the absorb band pulls fluid toward that level.<br/>Only matters when the simulation has more than one fluid. Layer 1 is a water ocean on a world that also has lava.<br/>Layer 2 is a lava or sludge ocean. A layer that is not held reads zero depth past the edge. It flows out of the domain there.<br/>Defaults to Layer 1. |
 | Absorb mode | Optional calming band just inside this edge that reduces splashing and drift.<br/><br/>Only applies to Flow simulations. Ignored when this edge is linked to a neighbour tile.<br/>- **Off** <br/>Only the boundary mode above applies.<br/><br/>- **Height And Velocity** <br/>Slows flow and eases fluid depth toward the surface level inside the band.<br/><br/>- **Velocity Only** <br/>Slows flow inside the band without changing fluid depth. |
 | Absorb Band Percent | How far the absorb band reaches into the simulation, as a percentage of the tile size.<br/><br/>Based on the longer side of the simulation so every edge gets the same band width in meters. Larger values affect more of the fluid; smaller values keep the effect near the edge only. |
 | Absorb Strength | How strongly the absorb band calms fluid at the outer edge.<br/><br/>The effect fades smoothly toward the inside of the band. Increase for quicker calming; pair with band width so you do not see a hard line where the band ends. |
@@ -179,7 +179,7 @@ By utilizing a [Scriptable Object](#scriptable-object) asset, `FluidSimulationSe
 
 | Property | Description |
 | :--- | :--- |
-| Name | Display name for an extra fluid.<br/><br/>Shown as the Extra Fluid Layers header for fluids 2 to 4. Empty shows Fluid 2, Fluid 3, or Fluid 4. Mix pair labels and contact headers use these names. Fluid 1 is named under Wave Simulation Settings. |
+| Name | Display name for fluid 1.<br/><br/>Empty shows Fluid 1 in the inspector. Mix pair labels and contact headers use this name.<br/>Shaders still use the 0-based layer index. |
 | Number of Cells | Controls the resolution (width and height) of the simulation's 2D grid.<br/><br/>It is highly recommended to use power-of-two dimensions (e.g., 512x512 or 1024x1024) for optimal GPU performance. <br/>A higher resolution increases the spatial accuracy of the fluid simulation but linearly increases both GPU memory usage and processing cost (frame time). |
 | Cell Size Scale | Adjusts the internal scale factor of the fluid volume within each cell to control the effective flow speed.<br/><br/>A smaller `cellSize` implies less fluid volume per cell, which results in faster-flowing fluid and more energetic wave behavior for a given acceleration. |
 | Wave Damping | Adjusts the rate at which wave energy is dissipated (dampened) over time.<br/><br/>A higher value causes waves and ripples to fade away quickly, leading to a calmer surface, while a lower value allows waves to persist longer. |
@@ -246,7 +246,7 @@ Each fluid has a display name. Fluid 1 stores it on `layerName` under Wave Simul
 
 | Property | Description |
 | :--- | :--- |
-| Layer Count | The number of fluids simulated side by side, from 1 to 4.<br/><br/>Each extra fluid runs concurrently with the first one in the same simulation. This is cheaper than running a separate `FluidSimulation` component. One fluid keeps the fastest packed render data. Two to four fluids add a coverage texture and per-fluid velocity so each surface clips and flows on its own data. Fluids sit side by side until you stack them on the Stack board. |
+| Layer Count | The number of fluids simulated side by side, from 1 to 4.<br/><br/>Each extra fluid runs concurrently with the first one in the same simulation. This is cheaper than running a separate `FluidSimulation` component. <br/>One fluid keeps the fastest packed render data. Two to four fluids add a coverage texture and per-fluid velocity so each surface clips and flows on its own data.<br/>Fluid 1 uses the top-level physics fields. Fluids 2 to 4 use `Extra Layers`.<br/>Fluids sit side by side by default. Drag a fluid onto another on the Stack board to sit it on top. |
 | Stack | Board that edits which fluids sit on which.<br/><br/>Shown when Layer Count is 2 or more. Terrain is the bottom. The top of the stack is lighter. Drag a fluid onto another to sit on it. Drop it onto a second fluid to sit on both. Drop on the same fluid again to stop sitting on it. Drop in empty space or on terrain to unstack. Fluids that sit on the same fluid draw side by side. Side by side clears stacking. Water on lava is `SetStackLayers(0, FluidSurfaceLayers.Layer2)`. Default None keeps fluids side by side. |
 | Name | Display name for an extra fluid.<br/><br/>Shown as the Extra Fluid Layers header for fluids 2 to 4. Empty shows Fluid 2, Fluid 3, or Fluid 4. Mix pair labels and contact headers use these names. Does not change simulation or shader layer indices. Fluid 1 is named under Wave Simulation Settings. |
 | Cell size | Adjusts the internal scale factor of the fluid volume within each cell to control the effective flow speed.<br/><br/>A smaller `cellSize` implies less fluid volume per cell, which results in faster-flowing fluid and more energetic wave behavior for a given acceleration. |
@@ -533,7 +533,7 @@ URP and Built-in `FluidFrenzy/Lava` sample the map instead of speed. `FluidFrenz
 
 | Property | Description |
 | :--- | :--- |
-| [Settings](#heat-layer-settings) | The [Heat Layer Settings](#heat-layer-settings) used to build the heat map. |
+| [Settings](#heat-layer-settings) | The HeatLayerSettings asset used to build and update this heat map. |
 
 <a name="heat-layer-settings"></a>
 ### Heat Layer Settings
@@ -548,40 +548,40 @@ To create a new settings asset, navigate to: `Assets > Create > FluidSimulation 
 
 | Property | Description |
 | :--- | :--- |
-| Texture Size | Resolution of the heat map.<br/><br/>Match the simulation grid when you can. Changing this needs the simulation to rebuild. |
-| Hot Layer | Fluid that writes and carries heat.<br/><br/>None is treated as Layer 1. Set the lava material **Layer** to this same fluid. `_Layer` is 0-based, so Layer 2 is `_Layer` 1. |
-| Velocity Range | Velocity where heat starts, and the velocity where heat is full.<br/><br/>Slower fluid adds no heat. This does not move the fluid. |
-| Response | How quickly the heat follows the velocity.<br/><br/>Higher values catch up sooner. Per second. This is not the speed that carries the map. The map is always carried with the hot fluid. |
+| Texture Size | Resolution of the heat map. Match the simulation grid when you can. Changing this needs the simulation to rebuild. |
+| Hot Layer | Fluid that writes heat and advects the map. None is treated as Layer 1.<br/>Set the lava material Layer to this same fluid. |
+| Velocity Range | Velocity where heat starts, and velocity where heat is full. Slower fluid adds no heat. This does not change how the fluid moves. |
+| Response | How quickly heat follows the current velocity. Higher values catch up sooner. Units are per second. This is not the speed that carries the map. The map is always carried with the hot fluid. |
 
 #### Noise
 
 | Property | Description |
 | :--- | :--- |
-| Noise | Adds drifting patches to the heat while the hot fluid is present. |
-| Range | Weakest and strongest heat the patches can apply.<br/><br/>1 is full heat. Higher values are clamped to full heat. |
-| Scale | How many patches fit across the map.<br/><br/>Higher values make them smaller. |
-| Scroll | How fast the patches drift across the map. Per second. |
+| Noise | Drifting patches that vary the heat while the hot fluid is present. |
+| Range | Weakest and strongest heat the patches can apply. 1 is full heat. Higher values are clamped to full heat. |
+| Scale | How many patches fit across the map. Higher values make them smaller. |
+| Scroll | How fast the patches drift, in map lengths per second. |
 
 #### Ambient Cooling
 
 | Property | Description |
 | :--- | :--- |
 | Exponential Rate | How quickly heat fades on every cell, including where the hot fluid is still present.<br/><br/>Per second. Cooling Layers replaces this rate. |
-| Linear Rate | Heat removed each second after Exponential Rate.<br/><br/>This still runs when a cooling layer is active. |
+| Linear Rate | Heat removed each second after the exponential rate. This runs on every cell, including when a cooling layer is active. |
 
 #### Cooling Layers
 
 | Property | Description |
 | :--- | :--- |
-| Layers | Fluids that cool the map when they are deeper than Depth.<br/><br/>The hot fluid is ignored if it is ticked here too, so lava does not cool itself. |
-| Depth | A cooling fluid shallower than this keeps the Ambient Cooling exponential rate. |
+| Layers | Fluids that cool the map when they are deeper than `Cool Depth`.<br/>The hot layer is ignored here so lava does not cool itself. |
+| Depth | A cooling fluid shallower than this keeps the Exponential Rate from Ambient Cooling. |
 | Exponential Rate | Cooling used instead of Ambient Cooling where a cooling fluid is deeper than Depth.<br/><br/>Per second. This does not stack with Ambient Cooling. |
 
 #### Spread
 
 | Property | Description |
 | :--- | :--- |
-| Diffusion | How much each cell blends with its neighbors.<br/><br/>0 keeps sharp edges. |
+| Diffusion | How much each cell blends with its neighbors. 0 keeps sharp edges. |
 
 ___
 
@@ -754,7 +754,7 @@ The `Terraform Layer` extends the base erosion system by adding highly customiza
 | Property | Description |
 | :--- | :--- |
 | Fluid Mixing | Toggles the interaction logic between overlapping fluid types.<br/><br/>When enabled, if two distinct fluids (e.g., Water and Lava) occupy the same grid cell, they will trigger a mixing event. <br/>In standard configurations, this results in the fluid volume being consumed and converted into solid terrain geometry. |
-| Mix Pairs | A lower triangle of every distinct fluid pair.<br/><br/>Each cell holds Mix, Rate, Scale, Deposit, Layers, and Splat for that pair. A fluid cannot mix with itself. Pair Fluid 1 × Fluid 2 is on by default. In C# use `GetMixPair(a, b)` with 0-based fluid indices. |
+| Mix Pairs | A lower triangle of every distinct fluid pair.<br/>Tick Mix to consume overlapping volume. Rate, Scale, Deposit, Layers, and Splat apply to that pair.<br/>A fluid cannot mix with itself. Pair Fluid 1 × Fluid 2 is on by default.<br/>In C# use GetMixPair with 0-based fluid indices. |
 | Mix | When enabled, these two fluids consume overlapping volume and deposit terrain. |
 | Rate | Controls the speed of the reaction between this pair of fluids.<br/><br/>Higher values cause these fluids to consume each other and generate terrain more rapidly. |
 | Scale | The volumetric conversion ratio between consumed fluid and generated terrain for this pair.<br/><br/>This value determines how much solid ground is created for every unit of fluid lost during mixing.<br/>- **1.0** <br/> One unit of fluid volume converts exactly to one unit of terrain volume.<br/> <br/>- **Greater than 1.0** <br/> The reaction expands, creating more terrain than the fluid consumed.<br/> <br/>- **Less than 1.0** <br/> The reaction contracts, creating less terrain than the fluid consumed. |
@@ -791,8 +791,8 @@ An extended configuration profile for the [Terraform Layer](#terraform-layer), i
 | Property | Description |
 | :--- | :--- |
 | Liquify | Toggles the automatic "liquefaction" of this terrain layer over time, independent of fluid contact.<br/><br/>Useful for simulating unstable materials like melting snow or ice that naturally turns into fluid. |
-| Target Fluid Layer | The target fluid layer (e.g., Layer 1, Layer 2) that this terrain layer dissolves into when `Liquify` is enabled. |
-| Liquify Rate | The speed at which the terrain naturally dissolves into fluid, in units of height per second. |
+| Target Fluid Layer | The target fluid layer that this terrain layer dissolves into when `Liquify` is enabled. |
+| Liquify Rate | The speed at which the terrain naturally dissolves into fluid, in units of height per second. Higher values mean faster melting or dissolving. |
 | Terrain to Fluid Ratio | The volumetric conversion ratio of terrain height to fluid depth during liquefaction.<br/><br/>- **1.0** <br/> 1 unit of terrain height becomes 1 unit of fluid depth.<br/> <br/>- **2.0** <br/> 1 unit of terrain produces 2 units of fluid. |
 | Fluid Contact | Settings to control how this terrain layer reacts to contact with a fluid.<br/><br/>Each live fluid has its own contact block. The header uses the fluid display name. See [Fluid Contact Reaction](#fluid-contact-reaction). |
 
@@ -1167,7 +1167,7 @@ When this component is attached, its shape and height are `orthographically rend
 | Secondary Radius | An secondary radius used for complex shapes.<br/>- **Capped Cone:** The radius of the top cap. |
 | Height | The total length or height of the procedural shape along its alignment `Direction`. |
 | Direction | The local axis that the procedural shape's height or length is aligned with.<br/>- **0:** X-Axis (Horizontal)<br/>- **1:** Y-Axis (Vertical)<br/>- **2:** Z-Axis (Forward) |
-| Conservative Rasterization | Ensures that even sub-pixel geometry is captured during the heightfield bake.<br/><br/>Standard rasterization only renders a pixel if its center is covered by a triangle. <br/>Conservative Rasterization renders a pixel if any part of it is touched by a triangle.<br/><br/>Enabling this prevents thin obstacles like thin walls from being missed <br/>if they happen to fall between pixel centers, ensuring more reliable collision data.<br/>This may cause the obstacle to appear slightly larger than its actual mesh.<br/><br/>When enabled, the bake also evaluates the maximum triangle height inside each texel's<br/>world footprint (not just the pixel-center sample). That pairs with conservative coverage:<br/>without it, a center-only sample on a partially covered texel would often miss the surface.<br/><br/>Warning: This feature requires hardware-level support. It is not supported on platforms like WebGL, OpenGL ES, <br/>or older mobile devices. The system will automatically fall back to standard <br/>rasterization on unsupported hardware. |
+| Conservative Rasterization | Ensures that even sub-pixel geometry is captured during the heightfield bake.<br/><br/>Standard rasterization only renders a pixel if its center is covered by a triangle. <br/>Conservative Rasterization renders a pixel if any part of it is touched by a triangle.<br/><br/>Enabling this prevents thin obstacles like thin walls from being missed <br/>if they happen to fall between pixel centers, ensuring more reliable collision data.<br/>This may cause the obstacle to appear slightly larger than its actual mesh.<br/><br/>When enabled, the bake also evaluates the maximum triangle height inside each texel's<br/>world footprint (not just the pixel-center sample). That pairs with conservative coverage.<br/>A center-only sample on a partially covered texel is extrapolated past the triangle and can spike above the mesh.<br/>The bake keeps the highest point of the triangle that actually overlaps the texel.<br/><br/>Warning: This feature requires hardware-level support. It is not supported on platforms like WebGL, OpenGL ES, <br/>or older mobile devices. The system will automatically fall back to standard <br/>rasterization on unsupported hardware. |
 | Smooth Rasterization | Enables multi-sampling to produce smoother edges for procedural shapes.<br/><br/>When disabled, procedural shapes are sampled at a single point per grid cell, which can result in jagged edges or<br/>stair stepping in the heightfield. When enabled, the shader performs a multi-sample average <br/>to create a soft, anti-aliased edge.<br/><br/>Warning: Because this averages height values within a local neighborhood, perfectly vertical drops <br/>(like the sides of a box) might be turned into slopes. This can lead to height leakage or cause fluid <br/>to climb the edges of an obstacle instead of colliding with a sharp wall. |
 
 <a name="fluid-simulation-event"></a>

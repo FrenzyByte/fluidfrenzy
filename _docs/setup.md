@@ -262,3 +262,6 @@ Fluid Frenzy support for HDRP requires different shaders on most materials. This
 | FluidRenderer (Sludge)    | FluidFrenzy/Sludge                        | FluidFrenzy/Sludge                        | FluidFrenzy/HDRP/Sludge                        |
 | TerraformTerrain          | Fluidfrenzy/TerraformTerrain              | Fluidfrenzy/TerraformTerrain              | FluidFrenzy/HDRP/TerraformTerrain              |
 | FluidParticleGenerator    | FluidFrenzy/ProceduralParticle (or Unlit) | FluidFrenzy/ProceduralParticle (or Unlit) | FluidFrenzy/HDRP/ProceduralParticle (or Unlit) |
+| FluidFloaterVolume        | N/A                                       | Universal Render Pipeline/Lit             | N/A                                            |
+
+Fluid Floater Volume is URP only. Each instance is drawn with Universal Render Pipeline/Lit, which is the shader that can take the GPU instance positions. Built-in and HDRP have no Lit shader that accepts those positions. On Unity 2022.3, a player build strips that Lit variant unless `com.unity.entities.graphics` is installed.

@@ -580,6 +580,52 @@ Optional per-projector texture overrides. When set, these replace the matching s
 ___
 <div style="page-break-after: always;"></div>
 
+<a name="fluid-floater-volume"></a><a name="gpu-instanced-floaters"></a>
+### Fluid Floater Volume
+
+[Fluid Floater Volume](#fluid-floater-volume) places many copies of one mesh on the water inside a box or a circle. Use it for leaves, ice, trash, and other debris that should cover an area of water. A single object that should sit on the water is a [Fluid Floater](../fluid_simulation_components#fluid-floater).
+
+Add it to an empty GameObject from **Fluid Frenzy / Fluid Floater Volume** and move that object to where the debris should appear. The transform is the center of the volume. The volume uses every simulation it overlaps, so there is no simulation field to assign. A different mesh, or a different area, is another component.
+
+They follow the water height and are drawn in Play Mode and while Simulation Preview is running. That height is the same surface the water mesh is built from. Detail waves and ocean FFT are drawn on the water shader, so the floaters do not bob with those waves.
+
+It only runs in URP. Assign a Lit material.
+
+![Fluid Floater Volume](../../assets/images/fluidfloatervolume.png)
+
+##### Spawn
+
+| Property | Description |
+| :--- | :--- |
+| Shape | The area floaters are allowed to appear in.<br/>Box is the full width, height, and depth of Size. Circle uses Size X and Size Z as the diameters. Size Y is the height used to find overlapping simulations. |
+| Size | Width, height, and depth of the volume in local space.<br/>The scale of the GameObject changes the world size. Floaters appear on wet water inside this volume. |
+| Count | How many floaters this component can keep on the water at once.<br/>The minimum is 2. Raising this gives a denser cover and uses more GPU memory. |
+| Emit Rate | How many new floaters appear each second.<br/>Set this to 0 to fill every free slot as soon as a spawn position lands on wet water. |
+| Despawn | Decides when a floater is removed. A floater that leaves the water is removed in every mode.<br/>Outside Simulation removes it once it has left every simulation. It can drift out of the volume and keep going while it is still on a simulation.<br/>Outside Volume also removes it when it leaves the volume.<br/>Lifetime removes it after a random lifetime and shows Lifetime and Color Over Lifetime. |
+| Lifetime | The shortest and longest time, in seconds, a floater stays alive.<br/>Each floater gets a time inside this range when it appears. Only shown when Despawn is Lifetime. |
+| Color Over Lifetime | A gradient multiplied with the floater's color over its life.<br/>Up to 8 color keys and 8 alpha keys. Alpha fades a transparent material. A cutout Lit material keeps its cutoff and uses the gradient color, so a dithered alpha in the texture dissolves the mesh instead of popping it off. Only shown when Despawn is Lifetime. |
+| Layer | The fluid layer the floaters sit on.<br/>Every simulation this volume overlaps is sampled on this same layer. Layer1 through Layer4. |
+
+##### Motion
+
+| Property | Description |
+| :--- | :--- |
+| Advection | How strongly the current pushes the floaters.<br/>0 keeps them where they spawned. 1 moves them at the speed of the current. Higher values move them faster than the water. The water height is always followed. |
+| Yaw Mode | How a floater is turned around the up axis.<br/>Current Direction turns to face the flow when the current is strong enough. On calm water it keeps the angle it appeared with.<br/>Random Range gives each floater a fixed angle and shows Yaw Range. |
+| Yaw Range | The minimum and maximum yaw, in degrees.<br/>Each floater gets an angle inside this range when it appears. Only shown when Yaw Mode is Random Range. |
+
+##### Rendering
+
+| Property | Description |
+| :--- | :--- |
+| Color | Two colors. Each floater is tinted with a color between them.<br/>Set both to white to keep the color of the material. |
+| Size | The smallest and largest scale a floater can have.<br/>1 is the size of the assigned mesh. Each floater gets a scale between these two when it appears. |
+| Mesh | The mesh drawn for every floater.<br/>Leave this empty to draw a flat 1 meter quad. |
+| Material | The Lit material used to draw the floaters.<br/>URP only. The shader has to be able to place each floater on its own. Built-in and HDRP Lit shaders cannot. |
+
+___
+<div style="page-break-after: always;"></div>
+
 <a name="lava"></a>
 ### Lava
 
@@ -597,8 +643,8 @@ When **Generate Heat LUT** is on, **Export Heat LUT** saves the gradient as a 12
 | :--- | :--- |
 | Under Lava Enabled | When enabled, the [Under Lava Effect](#under-lava-effect) applies a depth-based tint while the camera is inside this lava volume. |
 | [Under Lava Settings](#under-lava-settings) | Tunables for the under-lava volume tint (absorption only). |
-| Generate Heat Lut | If enabled, the Heat Gradient is used to build a **Heat LUT** that overrides the Heat LUT already on the material. |
-| Heat | Gradient from cold lava on the left to hot lava on the right. |
+| Generate Heat Lut | If enabled, the `Heat` gradient will be used to procedurally generate a **Heat LUT** that overrides the existing LUT on the [Fluid Renderer](#fluid-renderer). |
+| Heat | The `Gradient` used to define the heat/color transition for the lava. The color samples are mapped from Cold Lava (Left side of the gradient) to Hot Lava (Right side of the gradient). |
 
 Preset materials in `Runtime/Presets/Materials/Lava`:
 

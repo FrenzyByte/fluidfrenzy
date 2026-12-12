@@ -33,7 +33,7 @@ Defines the settings when [Source](#source) is enabled on the [Fluid Modifier Vo
 | Space | Specifies the coordinate space to which the fluid height source should be set relative to.<br/><br/>- **[Fluid Simulation](../fluid_simulation_components#fluid-simulation)** <br/> The height is interpreted as a specific world Y-coordinate.<br/> <br/>- **[Fluid Simulation](../fluid_simulation_components#fluid-simulation)** <br/> The height is interpreted relative to the fluid surface's base height. |
 | Strength | Adjusts the amount of fluid added or set by the volume.<br/><br/>- **For Additive blending** <br/> This is the rate per second of fluid to add/subtract.<br/> <br/>- **For Set blending** <br/> This value contributes to the target height. |
 | Falloff | Adjusts the curve of the distance-based strength, controlling how quickly the influence falls off from the center.<br/><br/>Higher values create a faster falloff, resulting in a more focused fluid source. |
-| Target Layer | Specifies the target fluid layer to which the fluid will be added. Layer1 through Layer4. |
+| Target Layer | Specifies the target fluid layer to which the fluid will be added. Layer1 through Layer4. 0 is Layer1. |
 | Size | Adjust the size (width and height) of the modification area in world units. |
 | Source Texture | The source texture used to determine the shape and intensity of the fluid input when `Mode` is `Texture`. <br/>Only the red channel of the texture is used. |
 
@@ -103,7 +103,7 @@ This component stacks multiple layers of waves (octaves) with varying properties
 | Property | Description |
 | :--- | :--- |
 | Strength | A global multiplier applied to the total force calculated from all wave octaves. |
-| Mask | Multiplies the wave force. Sampled in simulation UV across the whole grid. The red channel is used. White keeps the full wave. Black removes it. Leave this empty to affect the whole simulation. |
+| Mask | Optional mask multiplied onto the wave force.<br/><br/>Sampled in simulation UV across the whole grid. The red channel is used. White keeps the full wave. Black removes it.<br/>Leave this empty to affect the whole simulation. |
 | Octave Count | The number of individual wave layers (octaves) to generate and stack.<br/><br/>Each octave is randomly generated based on the ranges defined below. <br/>Increasing this count adds more detail and complexity to the surface but increases the computational cost. |
 | Wave Length Range | Defines the minimum and maximum wavelength (physical size) for the generated octaves.<br/><br/>- **X (Min)** <br/> The smallest allowed wavelength (tight ripples).<br/> <br/>- **Y (Max)** <br/> The largest allowed wavelength (broad swells). |
 | Direction Range | Defines the angular range (in degrees) for the propagation direction of the waves.<br/><br/>- **X (Min)** <br/> The minimum angle in degrees.<br/> <br/>- **Y (Max)** <br/> The maximum angle in degrees.<br/> <br/><br/>Use this to restrict waves to a specific wind direction or allow them to move chaotically in all directions. |

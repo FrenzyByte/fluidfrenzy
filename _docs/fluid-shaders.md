@@ -341,9 +341,9 @@ Base glow for still lava, plus flow heat from the Heat LUT. The LUT is sampled w
 | :--- | :--- |
 | Base Emission Map | Regular emissive texture. Shows on still or slow lava. Leave empty/black if you only want flow heat. |
 | Base Emission | Brightness of the base emissive glow. |
-| Heat LUT | Color ramp for flowing molten lava. Sampled from speed, or from the heat map when a Heat Layer is active. |
+| Heat LUT | Color ramp for flowing molten lava. Sampled from how fast the lava is moving. |
 | Heat Scale | How quickly movement pushes the look through the Heat LUT. Higher reaches the hot end sooner. |
-| Flow Emission Map | Greyscale pattern that breaks up the flow heat. Multiplied by speed, or by the heat map, before sampling the Heat LUT. |
+| Flow Emission Map | Greyscale pattern that breaks up the flow heat. Multiplied by movement speed before sampling the Heat LUT. |
 | Flow Emission | Brightness of the moving molten heat from the Heat LUT. |
 | Flow Contrast | Power curve on the Flow Emission Map before the Heat LUT. 1 = unchanged, higher = hotter cracks / darker crust, lower = softer. |
 
