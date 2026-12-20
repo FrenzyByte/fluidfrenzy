@@ -10,6 +10,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.6] - 2026-12-20
+
+### Added
+- Simulation: **Shore Wave**. Place it in the water and aim it up the beach. A short force walks forward, then snaps back. **Fade Distance** eases the push in and out. **Delay** keeps a line of waves from starting together. Add it from **GameObject > Fluid Frenzy > Modifiers > Shore Wave**.
+- Simulation: **Fluid Channels** on fluid modifiers. A modifier only affects overlapping simulations that share a channel.
+- Simulation: Flow and Force on a Fluid Modifier Volume have a **Layer**.
+- Rendering: **Above Water Height** on Wet Lens. Drops fade in while the camera is just above the water.
+- Editor: **Copy** and **Paste** on Ocean FFT Coupling. The clipboard lasts until Unity closes.
+- Samples: **Terraform World**. A terraform scene with an ocean around it. It uses FFT, so it does not run in WebGL.
+
+### Changed
+- Samples: River uses Mesh Renderer again. Terraform samples turn current particles off.
+
+### Fixed
+- Rendering: Screen space reflections broke, streaked, and missed the underwater view. They draw again, above and below the water.
+- Rendering: Planar reflections were missing from player builds. Water, Stylized Water, and Toon Water keep that pass in the build.
+- Rendering: Ocean reflections used the wrong tangent, so the bright and dark sides did not match.
+- Rendering: In Play Mode the Scene view faded GPULOD from the editor camera, so the splits did not match the game view. The fade now follows the game camera.
+- Simulation: Flow foam spiked at the edge when velocity was sampled past the border.
+- Editor: Player builds stalled for many minutes while the Shader Stripper walked Water variants. That pass finishes quickly again.
+
 ## [2.1.5] - 2026-12-12
 
 ### Added

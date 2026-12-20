@@ -192,7 +192,7 @@ Bits 5–31 default to `Channel N` until renamed. Up to 32 channels are supporte
 <a name="fluid-shader-stripper-settings"></a>
 ### Shader Stripper
 
-Fluid Frenzy strips unused shader variants from its water, lava, sludge, current displacement, terraform, and prepass shaders during player builds. This reduces build size and shader load time. The build callback lives in `FluidFrenzyShaderStripper`; project toggles live under **Edit → Project Settings → Fluid Frenzy → Shader Stripper** and are stored in `ProjectSettings/Packages/com.frenzybyte.fluidfrenzy/FluidFrenzyShaderStripperSettings.asset`.
+Fluid Frenzy strips unused shader variants from its water, lava, sludge, current displacement, terraform, and prepass shaders during player builds. This reduces build size and shader load time. The build callback lives in `FluidFrenzyShaderStripper`; project toggles live under **Edit → Project Settings → Fluid Frenzy → Shader Stripper** and are stored in `ProjectSettings/Packages/com.frenzybyte.fluidfrenzy/FluidShaderStripperSettings.asset`.
 
 Only the active render pipeline subshader is kept for each FluidFrenzy shader (HDRP, URP, or Built-in, depending on project defines). Additional variants are removed automatically (for example incompatible instancing combinations, unused fog keywords, and WebGL GPULOD limits). Sludge and current displacement graphs keep Unity fog because Shader Graph Lit uses it. Lightmap variants are stripped from sludge and from the current grass and mesh graphs. Those surfaces are not lightmapped.
 
@@ -237,6 +237,19 @@ Use **Auto Optimize** to scan enabled build scenes and FluidFrenzy materials, th
 | :--- | :--- |
 | Non-Tiled Sampling | Keep non-tiled fluid sampling variants. |
 | World UV Space | Keep world UV space variants. |
+
+#### Surface Reflections
+
+| Property | Description |
+| :--- | :--- |
+| Planar Reflections | Keep planar reflection shader variants.<br/><br/>Used when [Water Surface](../fluid_rendering_components#water-surface) or [Water World Renderer](../fluid_rendering_components#water-world-renderer) has planar reflections enabled. Water Surface turns this keyword on at runtime. |
+| Screen Space Reflections | Keep screen-space reflection shader variants.<br/><br/>Used when [Water Surface](../fluid_rendering_components#water-surface) or [Water World Renderer](../fluid_rendering_components#water-world-renderer) has screen-space reflections enabled. Water Surface turns this keyword on at runtime. |
+
+#### Fluid Layers
+
+| Property | Description |
+| :--- | :--- |
+| Multiple Fluids | Keep surface variants for simulations with 2 to 4 fluids. |
 
 <a name="setup-urp"></a>
 ### Universal Render Pipeline

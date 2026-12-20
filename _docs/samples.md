@@ -96,6 +96,8 @@ An alternative scene, **TerraformFlow**, utilizes the `FlowFluidSimulation` inst
 
 A third variant, **TerraformFlow Beams**, allows you to shoot energy beams to terraform the landscape. These beams can melt snow and rock into water and lava, or freeze lava and water back into rock and snow.
 
+**Terraform_World** places the Flow island in a mild ocean. Terrain, lava, and the ocean all use GPULOD with the same LOD resolution and LOD range, so the shoreline does not split between a full mesh and a LOD surface. A [Water World Renderer](../fluid_rendering_components#water-world-renderer) draws one 10 km surface: simulated water on the island, and a short FFT swell outside it. The largest cascade is about 12 cm. The per-tile Water Surface is disabled. Lava stays on its own GPULOD surface. Open borders hold layer 1 at sea level (world height 10, the same value as the FFT vertical bias). Elevation fade keeps that swell off water that sits above the coast.
+
 <a name="samples-fossilfinder"></a>
 ### Fossil Finder
 

@@ -367,7 +367,7 @@ Settings for current-aligned wisps and aerated bubbles in the water volume.
 
 The [Wet Lens Effect](#wet-lens-effect) module renders leftover water on the camera after you leave the fluid. It is supported in all render pipelines.
 
-While the camera is underwater the lens gets wet. After you surface, a sheet of water drains down the glass and leftover drops stay behind, bending the view until they dry off.
+While the camera is underwater the lens gets wet. Within the Above Water distance, drops fade in over about a second. After you surface, a sheet of water drains down the glass and leftover drops stay behind, bending the view until they dry off.
 
 Enable it on any [Water Surface](#water-surface) or [Water World Renderer](#water-world-renderer). Only one pass is drawn per camera. Settings come from the water the camera is inside, then the last water that wet the camera. The lens never shows water that did not get wet, and the effect is hidden while you are still underwater.
 
@@ -389,6 +389,7 @@ This class defines leftover water on the camera lens: how long it takes to dry, 
 
 | Property | Description |
 | :--- | :--- |
+| Above Water | How far above the water drops still appear, in meters.<br/><br/>At 0.25 the lens picks up drops within a quarter of a meter of the surface. Higher values start them farther above the water. They still take about a second to fade in. |
 | Drop Map | Texture that places leftover water drops on the lens.<br/><br/>Height is stored in the alpha channel. Leave empty to hide drops. |
 | Drop Amount | How strongly the baked drops refract (0 = none).<br/><br/>At 0 the drops are hidden. At 1 they fully bend the view. Drops only appear where the film has receded, and only on a lens that got wet. |
 | Drop Scale | Size of the baked drop texture on the lens. Higher = larger drops.<br/><br/>Lower values tile the drop map more, so you see more, smaller drops. Higher values enlarge the same pattern. |

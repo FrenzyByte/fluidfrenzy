@@ -15,6 +15,7 @@ permalink: /docs/fluid_modifiers/
 
 | Property | Description |
 | :--- | :--- |
+| Fluid Channels | Bitmask of fluid channels this modifier affects.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
 | Type | Specifies the type of fluid modification enabled on this volume, which can be a combination of Source, Flow, and Force. |
 | [Source Settings](#fluid-source-settings) | Contains all configuration settings for the fluid source behavior when `Type` includes `Source`. |
 | [Flow Settings](#fluid-flow-settings) | Contains all configuration settings for the fluid flow behavior when `Type` includes `Flow`. |
@@ -52,6 +53,7 @@ Defines the settings when [Flow](#flow) is enabled on the [Fluid Modifier Volume
 | Falloff | Adjusts the curve of the distance-based strength, controlling how quickly the influence falls off from the center.<br/><br/>Higher values create a sharper shape with faster falloff. |
 | Size | Adjust the size (width and height) of the modification area in world units. |
 | Texture | The flow map texture used as input when `Mode` is `Texture`.<br/><br/>The texture's Red and Green channels map to the X and Y velocity components. The texture is unpacked from the [0, 1] range to the [-1, 1] velocity range. |
+| Layer | Fluid layer that receives this flow. Layer1 through Layer4. 0 is Layer1. |
 
 <a name="fluid-force-settings"></a>
 #### Fluid Force Settings
@@ -67,6 +69,7 @@ Defines the settings when [Force](#force) is enabled on the [Fluid Modifier Volu
 | Falloff | Adjusts the curve of the distance-based strength, controlling how quickly the influence falls off from the center.<br/><br/>Higher values create a sharper shape with faster falloff. |
 | Size | Adjust the size (width and height) of the modification area in world units. |
 | Texture | The source texture used as an input when `Mode` is `Texture`. <br/>Only the red channel is used for height/force displacement. |
+| Layer | Fluid layer that receives this force on a Flow simulation. Layer1 through Layer4. 0 is Layer1.<br/><br/>A Flux simulation adds this height to every fluid. |
 
 
 <a name="fluid-modifier-path"></a>
@@ -80,6 +83,7 @@ The path is one velocity draw. Corners blend tangents instead of stepping from b
 
 | Property | Description |
 | :--- | :--- |
+| Fluid Channels | Bitmask of fluid channels this path affects.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
 | Nodes | Ordered pipe points. Each node has a local position and a width in world units. The path shader samples at most 32 nodes. |
 | Emit Fluid | Adds water at the first node, oriented along the first segment. |
 | Emit Along Path | Adds water along every segment instead of only at the inlet. |
@@ -87,6 +91,7 @@ The path is one velocity draw. Corners blend tangents instead of stepping from b
 | Source Falloff | Edge softness of the inlet source. |
 | Source Length | Length of the inlet source along the path from the first node. |
 | Source Layer | Fluid layer that receives emitted water. Layer1 through Layer4. |
+| Flow Layer | Fluid layer that receives the path flow. Layer1 through Layer4. 0 is Layer1. |
 | Flow Blend Mode | Set keeps flow on the path like a pipe. Additive pushes along the path without replacing existing current. |
 | Flow Strength | Speed of the pipe current. On Flux this is also the virtual head that drives water along the path. |
 | Flow Falloff | Edge softness of each path segment. |
@@ -102,7 +107,9 @@ This component stacks multiple layers of waves (octaves) with varying properties
 
 | Property | Description |
 | :--- | :--- |
+| Fluid Channels | Bitmask of fluid channels these waves affect.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
 | Strength | A global multiplier applied to the total force calculated from all wave octaves. |
+| Layer | Fluid layer that receives the wave force on a Flow simulation. Layer1 through Layer4. 0 is Layer1.<br/><br/>A Flux simulation adds this height to every fluid. |
 | Mask | Optional mask multiplied onto the wave force.<br/><br/>Sampled in simulation UV across the whole grid. The red channel is used. White keeps the full wave. Black removes it.<br/>Leave this empty to affect the whole simulation. |
 | Octave Count | The number of individual wave layers (octaves) to generate and stack.<br/><br/>Each octave is randomly generated based on the ranges defined below. <br/>Increasing this count adds more detail and complexity to the surface but increases the computational cost. |
 | Wave Length Range | Defines the minimum and maximum wavelength (physical size) for the generated octaves.<br/><br/>- **X (Min)** <br/> The smallest allowed wavelength (tight ripples).<br/> <br/>- **Y (Max)** <br/> The largest allowed wavelength (broad swells). |
@@ -111,6 +118,30 @@ This component stacks multiple layers of waves (octaves) with varying properties
 | Speed Range | Defines the minimum and maximum phase speed (travel speed) for the generated octaves.<br/><br/>- **X (Min)** <br/> The slowest speed a wave can travel.<br/> <br/>- **Y (Max)** <br/> The fastest speed a wave can travel. |
 | Noise Amplitude | Controls the intensity of the secondary Perlin noise layer.<br/><br/>A noise layer is applied on top of the wave octaves to break up mathematical patterns and add organic irregularity to the surface.<br/>Higher values result in a more chaotic surface. |
 | Perlin Noise Scale | Controls the spatial frequency (tiling) of the secondary Perlin noise layer.<br/><br/>- **High Values** <br/> Creates high-frequency noise, resulting in small, detailed surface disturbances.<br/> <br/>- **Low Values** <br/> Creates low-frequency noise, resulting in large, broad variations. |
+
+<a name="fluid-modifier-shore-wave"></a>
+### Shore Wave
+
+A [Fluid Modifier](../terrain#fluid-modifier) that sends one wave toward shore.
+
+Place it in the water and aim its forward axis up the beach. The object stays put. A short force walks forward from that spot, then snaps back and starts again. Water piles up at the front of the force. The beach slope slows that hump, steepens it, and lets it run up and drain back.
+
+Keep **Size Y** short. A long push is a current. Set **Travel Distance** so the walk ends near the waterline. Past that, the force snaps back and stops pushing. **Fade Distance** eases the push in at the start and out at the end. The middle of the walk stays at full strength. Zero keeps full strength the whole way.
+
+This is one placed crest. [Fluid Modifier Waves](#fluid-modifier-waves) stirs the whole simulation. [Ocean FFT Coupling](../fluid_simulation_components#flow-fluid-simulation) does that for a whole tile.
+
+| Property | Description |
+| :--- | :--- |
+| Fluid Channels | Bitmask of fluid channels this wave affects.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
+| Size | Width across the beach (X) and length of the push along travel (Y), in meters.<br/><br/>Keep Y short so the push stays a crest. |
+| Strength | How hard the moving patch pushes the water.<br/><br/>This is the same kind of strength a flow box uses. |
+| Falloff | Softness of the patch edge.<br/><br/>Higher values fall off faster. |
+| Speed | How fast the patch walks forward, in meters per second. |
+| Travel Distance | How far the patch walks before it snaps back to the placed position, in meters. |
+| Fade Distance | How far the push fades in at the start and fades out at the end, in meters.<br/><br/>The middle of the walk stays at full strength. Zero keeps full strength the whole way. |
+| Layer | Fluid layer that receives the push. Layer1 through Layer4. 0 is Layer1. |
+| Delay | How long this wave waits before its first walk, in seconds.<br/><br/>Later waves use Pause. Different delays keep a line of waves from starting together. |
+| Pause | How long the patch waits at the placed position before the next wave, in seconds. |
 
 <a name="fluid-modifier-pressure"></a>
 ### Fluid Modifier Pressure
@@ -127,6 +158,7 @@ This component simulates the physical phenomenon where fluid "piles up" when col
 
 | Property | Description |
 | :--- | :--- |
+| Fluid Channels | Bitmask of fluid channels this modifier affects.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
 | Pressure Range | Defines the pressure threshold range for applying displacement forces.<br/><br/>- **X (Min)** <br/> Pressure values below this threshold generate no displacement.<br/> <br/>- **Y (Max)** <br/> Pressure values above this threshold apply the full displacement strength.<br/> <br/><br/>Intermediate values are interpolated using Smoothstep. |
 | Strength | A global multiplier applied to the displacement force in high-pressure regions.<br/><br/>Higher values result in more exaggerated peaks where the fluid accumulates against obstacles. |
 

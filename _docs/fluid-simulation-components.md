@@ -350,6 +350,8 @@ The solver is built for maximum speed and runs on a `Fixed Timestep`. To maintai
 
 When a scene uses [Fluid World Renderer](../fluid_rendering_components#fluid-world-renderer) with `Ocean Fft Enabled`, large-scale ocean displacement is generated from [Ocean Fft Settings](../fluid_rendering_components#fft-generator-settings). Each [Flow Fluid Simulation](#flow-fluid-simulation) tile can receive that motion on the shallow-water solver so open-ocean swells and local simulation flow stay aligned.
 
+**Copy** and **Paste** on this section copy the coupling settings onto another Flow Fluid Simulation. The clipboard lasts until Unity closes.
+
 The Inspector groups these options under **Physics** and **Rendering**:
 
 - **Physics**: How ocean FFT motion drives this tile. `Flow Influence` pushes velocity. `Height Influence` adds the wave height into the fluid so crests can bend in the shallows. `Coupling Noise` makes both look more patchy. Depth and elevation bands control where this is active. Set both influences to `0` to turn coupling off.
