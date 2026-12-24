@@ -69,7 +69,7 @@ Defines the settings when [Force](#force) is enabled on the [Fluid Modifier Volu
 | Falloff | Adjusts the curve of the distance-based strength, controlling how quickly the influence falls off from the center.<br/><br/>Higher values create a sharper shape with faster falloff. |
 | Size | Adjust the size (width and height) of the modification area in world units. |
 | Texture | The source texture used as an input when `Mode` is `Texture`. <br/>Only the red channel is used for height/force displacement. |
-| Layer | Fluid layer that receives this force on a Flow simulation. Layer1 through Layer4. 0 is Layer1.<br/><br/>A Flux simulation adds this height to every fluid. |
+| Layer | Fluid layer that receives this force on a Flow simulation. Layer1 through Layer4. 0 is Layer1. A Flux simulation adds this height to every fluid. |
 
 
 <a name="fluid-modifier-path"></a>
@@ -109,7 +109,7 @@ This component stacks multiple layers of waves (octaves) with varying properties
 | :--- | :--- |
 | Fluid Channels | Bitmask of fluid channels these waves affect.<br/><br/>A simulation is included when this mask overlaps the simulation Fluid Channels. Use Everything to affect every overlapping simulation. Channel names are set under Edit > Project Settings > Fluid Frenzy > Channels. |
 | Strength | A global multiplier applied to the total force calculated from all wave octaves. |
-| Layer | Fluid layer that receives the wave force on a Flow simulation. Layer1 through Layer4. 0 is Layer1.<br/><br/>A Flux simulation adds this height to every fluid. |
+| Layer | Fluid layer that receives the wave force on a Flow simulation. Layer1 through Layer4. 0 is Layer1. A Flux simulation adds this height to every fluid. |
 | Mask | Optional mask multiplied onto the wave force.<br/><br/>Sampled in simulation UV across the whole grid. The red channel is used. White keeps the full wave. Black removes it.<br/>Leave this empty to affect the whole simulation. |
 | Octave Count | The number of individual wave layers (octaves) to generate and stack.<br/><br/>Each octave is randomly generated based on the ranges defined below. <br/>Increasing this count adds more detail and complexity to the surface but increases the computational cost. |
 | Wave Length Range | Defines the minimum and maximum wavelength (physical size) for the generated octaves.<br/><br/>- **X (Min)** <br/> The smallest allowed wavelength (tight ripples).<br/> <br/>- **Y (Max)** <br/> The largest allowed wavelength (broad swells). |

@@ -391,7 +391,7 @@ This class defines leftover water on the camera lens: how long it takes to dry, 
 | :--- | :--- |
 | Above Water | How far above the water drops still appear, in meters.<br/><br/>At 0.25 the lens picks up drops within a quarter of a meter of the surface. Higher values start them farther above the water. They still take about a second to fade in. |
 | Drop Map | Texture that places leftover water drops on the lens.<br/><br/>Height is stored in the alpha channel. Leave empty to hide drops. |
-| Drop Amount | How strongly the baked drops refract (0 = none).<br/><br/>At 0 the drops are hidden. At 1 they fully bend the view. Drops only appear where the film has receded, and only on a lens that got wet. |
+| Drop Amount | How strongly the baked drops refract (0 = none).<br/><br/>At 0 the drops are hidden. At 1 they fully bend the view. After a dunk they show up where the film has receded. They also show up while the lens is just above the water. |
 | Drop Scale | Size of the baked drop texture on the lens. Higher = larger drops.<br/><br/>Lower values tile the drop map more, so you see more, smaller drops. Higher values enlarge the same pattern. |
 
 ##### Film
@@ -530,11 +530,10 @@ When multiple water surfaces are visible, the renderer picks the SSR settings fr
 | Use Screen Space Reflections | Ray marches the scene color buffer for reflections (BiRP / URP). Can be combined with planar reflections. |
 | Resolution | Screen-space reflection buffer resolution relative to the camera.<br/><br/>Quarter is cheapest. Half is sharper. Full matches the screen and costs the most. |
 | Normal Precision | Bit depth of the octahedral surface normal prepass written for SSR.<br/><br/>8 bit is usually fine when the water has a lot of small wave detail. The reflection<br/>ray does not track fine normal changes very closely anyway so you save prepass<br/>bandwidth. Use 16 bit if reflections look banded or stepped. |
-| Ray March Steps | Number of iterative ray march steps used to find reflected scene color.<br/><br/>Higher values improve accuracy on steep reflections at a small GPU cost. Compiled as a shader keyword so the march loop can unroll. |
+| Ray March Steps | Number of iterative ray march steps used to find reflected scene color. Options are 4, 6, 8, 12, and 16. The default is 16.<br/><br/>Higher values improve accuracy on steep reflections at a small GPU cost. Compiled as a shader keyword so the march loop can unroll. |
 | Side Edge Fade | Width of the SSR fade at the left and right screen edges. 0 disables. Higher values fade sooner and still reach zero at the edge. |
 | Top & Bottom Fade | Width of the SSR fade at the top and bottom screen edges. 0 disables. Higher values fade sooner and still reach zero at the edge. |
 | Edge Fade Power | Exponent applied to the SSR edge fade curve. 1 is linear. Higher values fade reflections out faster near screen edges. |
-| Mirror Side Misses | When a reflected ray misses left or right of the screen, fold the sample UV horizontally instead of falling back to probes. |
 
 <a name="fluid-decal-renderer"></a>
 #### Fluid Decal Renderer

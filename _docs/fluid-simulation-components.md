@@ -677,7 +677,7 @@ To render and sculpt layers 5–8, also enable [eight-layer terrain](../terrain#
 
 ##### 1. Hydraulic Erosion (Water-Based)
 
- This process converts terrain material into **sediment** using two-dimensional textures, driven by the fluid's velocity field.  
+ This process converts terrain material into **sediment** using two-dimensional textures, driven by the fluid's velocity field. Hydraulic erosion uses fluid 1. A cell that also holds another fluid does not erode.  
 -  **Erosion** Higher fluid velocity removes terrain material from the heightmap and transfers it into a Sediment Map.  
 -  **Transport** The Sediment Map is continuously updated and moved across the grid. **Back Trace** follows the velocity field (the default). **Conservative Flux** moves sediment with the Flux solver face outflow so grid totals stay balanced on closed borders. Conservative Flux falls back to Back Trace on a [Flow Fluid Simulation](#flow-fluid-simulation). Enable **Full Precision Sediment** with Conservative Flux so small erode and deposit amounts are not rounded away.  
 -  **Deposition** Sediment is redeposited back onto the terrain heightmap in areas where the fluid flow is slower.    
@@ -695,7 +695,7 @@ To render and sculpt layers 5–8, also enable [eight-layer terrain](../terrain#
 | Slippage | Toggles material slippage.<br/><br/>When enabled, material on steep slopes will naturally slide down to lower areas, smoothing the terrain over time. |
 | Slippage Angle | The angle limit for slopes, in degrees.<br/><br/>Terrain slopes steeper than this angle will trigger slippage, causing material to slide down. |
 | Slope Smoothness | Controls the intensity of the slippage effect.<br/><br/>Higher values result in more aggressive smoothing of slopes that exceed the `Slippage Angle`. |
-| Hydraulic Erosion | Toggles hydraulic erosion.<br/><br/>When enabled, moving fluid will wear down the terrain and transport sediment based on velocity and turbulence. |
+| Hydraulic Erosion | Toggles hydraulic erosion.<br/><br/>When enabled, fluid 1 wears down the terrain and transports sediment based on velocity and turbulence. Erosion turns off in a cell that also holds another fluid. |
 | Max Sediment | The maximum amount of sediment a fluid cell can carry.<br/><br/>Once the sediment carried by the fluid reaches this limit, no further erosion will occur in that cell until material is deposited elsewhere. |
 | Sediment Dissolve Rate | The rate at which solid terrain is picked up by the fluid.<br/><br/>Higher values cause the terrain to erode faster, provided the fluid has not reached its `Max Sediment` capacity. |
 | Sediment Deposit Rate | The rate at which carried sediment settles back onto the terrain.<br/><br/>Deposition occurs when the fluid slows down or when the carried material exceeds the capacity defined by `Max Sediment`. |
@@ -719,7 +719,7 @@ Contains configuration parameters for erosion behavior specific to a single terr
 | Slippage | Toggles material slippage.<br/><br/>When enabled, material on steep slopes will naturally slide down to lower areas, smoothing the terrain over time. |
 | Slippage Angle | The angle limit for slopes, in degrees.<br/><br/>Terrain slopes steeper than this angle will trigger slippage, causing material to slide down. |
 | Slope Smoothness | Controls the intensity of the slippage effect.<br/><br/>Higher values result in more aggressive smoothing of slopes that exceed the `Slippage Angle`. |
-| Hydraulic Erosion | Toggles hydraulic erosion.<br/><br/>When enabled, moving fluid will wear down the terrain and transport sediment based on velocity and turbulence. |
+| Hydraulic Erosion | Toggles hydraulic erosion.<br/><br/>When enabled, fluid 1 wears down the terrain and transports sediment based on velocity and turbulence. Erosion turns off in a cell that also holds another fluid. |
 | Max Sediment | The maximum amount of sediment a fluid cell can carry.<br/><br/>Once the sediment carried by the fluid reaches this limit, no further erosion will occur in that cell until material is deposited elsewhere. |
 | Sediment Dissolve Rate | The rate at which solid terrain is picked up by the fluid.<br/><br/>Higher values cause the terrain to erode faster, provided the fluid has not reached its `Max Sediment` capacity. |
 | Sediment Deposit Rate | The rate at which carried sediment settles back onto the terrain.<br/><br/>Deposition occurs when the fluid slows down or when the carried material exceeds the capacity defined by `Max Sediment`. |

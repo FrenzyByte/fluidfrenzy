@@ -41,7 +41,7 @@ Properties controlling the water surface's reflection of the environment.
 | Reflection Roughness | Controls how blurry reflection probes (and HDRP smoothness) appear (lower = sharper reflections, higher = blurrier reflections). |
 | Planar Reflection | Enables or disables the use of planar reflections instead of only reflection probes. |
 | Surface Reflections | Selects how the water surface reflects the environment: reflection probes only, planar camera reflections, or screen-space ray marched reflections (BiRP / URP). |
-| Reflectivity Offset | Offsets the base reflectiveness of the water surface.<br/>Use this to ensure the water is reflective even at sharp viewing angles. |
+| Reflection IOR | Index of refraction for air-to-water Fresnel. 1.333 is water. Higher values raise reflectance. This does not change refraction. |
 | Distortion | Scales the distortion applied to planar reflections. |
 
 ##### Absorption
@@ -55,7 +55,7 @@ Properties controlling depth-based color, transparency, and refraction effects.
 | Color | RGB sets the color of the water at maximum depth. Alpha (A) is the base transparency of the water.<br/>If 'Refraction Mode' is 'Screenspace Absorb', RGB is a color multiplier where White (1.0) is fully transparent.<br/>For 'Alpha' or 'Screenspace Tint', RGB is the final color tint the water reaches at maximum depth/opacity. |
 | Depth Transparency | Scales the rate at which the water's color changes and transparency fades based on depth. Lower values make the water more transparent at a faster rate. |
 | Refraction Mode | Selects the method for rendering water transparency and refraction:<br/><br/>- Alpha: Simple alpha blending transparency.<br/>- Opaque: Water is rendered as a solid, non-transparent surface.<br/>- Screenspace Tint: Uses screen-space refraction (GrabPass). Color interpolates from clear to the set color based on depth. Use for a single water color tint.<br/>- Screenspace Absorb: Uses screen-space refraction (GrabPass). Scene color is multiplied by water color, allowing for a color gradient (e.g., clear to turquoise to blue). |
-| Distortion | Scales the amount of distortion applied to the screenspace refraction effect ('Screenspace Tint' or 'Screenspace Absorb' modes). |
+| IOR | Index of refraction for the bent view ray. 1 leaves the scene unbent. 1.333 is water. Higher values bend the view more and read the scene where that ray hits the depth buffer. |
 
 ##### Subsurface Scattering
 

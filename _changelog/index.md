@@ -10,6 +10,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.8] - 2026-12-24
+
+### Changed
+- Rendering: Water refraction uses **IOR**. 1 leaves the view unbent. 1.333 is water.
+- Rendering: Water reflection uses **Reflection IOR**. 1.333 is water.
+- Rendering: The sun highlight on water uses a sun disk.
+- Rendering: **Ray March Steps** goes up to 16. The default is 16. **Mirror Side Misses** is removed.
+
+### Fixed
+- Rendering: Screen space reflections missed the scene and streaked. They hit again.
+- Samples: The World sample aims the sun at the skybox sun.
+- Simulation: Terraform layers 5-8 failed to add, slump, erode, liquify, and solidify.
+- Simulation: Terrain slid off the map edge.
+- Simulation: Hydraulic erosion runs on fluid 1. It turns off when another fluid is present. Height rounding no longer loses mass.
+- Simulation: **Mix Scale** used more fluid than the cell held.
+- Simulation: Contact and liquify deleted thin terrain layers. Liquify could add fluid after the layer was gone.
+- Simulation: Terraform Layer crashed on a plain Simple Terrain.
+- Simulation: Terraform Modifier sampled stacked terrain from the wrong texture.
+- Simulation: Open borders sampled terrain half a texel off.
+- Simulation: Flux tiled simulations skipped foam, heat, and wetness at the shared edge.
+
 ## [2.1.7] - 2026-12-22
 
 ### Changed
